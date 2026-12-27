@@ -2,6 +2,7 @@
 
 pub mod auto_pan;
 pub mod cleanq;
+pub mod convolution;
 pub mod drums;
 pub mod dynamics;
 pub mod eq;
@@ -15,6 +16,7 @@ pub mod strip;
 pub mod synth;
 pub mod utility;
 
+use crate::view::PluginView;
 use crate::{Plugin, PluginInfo};
 
 /// Every built-in plugin, in menu order.
@@ -29,6 +31,7 @@ pub(crate) static REGISTRY: &[&PluginInfo] = &[
     &strip::STRIP_INFO,
     &reverb::ROOM_INFO,
     &reverb::PLATE_INFO,
+    &convolution::INFO,
     &modulation::DELAY_INFO,
     &auto_pan::AUTOPAN_INFO,
     &modulation::CHORUS_INFO,
@@ -66,6 +69,7 @@ pub(crate) fn instantiate(id: &str) -> Option<Box<dyn Plugin>> {
         "channel_strip" => Box::new(strip::ChannelStrip::new()),
         "room_reverb" => Box::new(reverb::Reverb::room()),
         "plate_reverb" => Box::new(reverb::Reverb::plate()),
+        "ir_reverb" => Box::new(convolution::ConvolutionReverb::new()),
         "mod_delay" => Box::new(modulation::ModDelay::new()),
         "auto_pan" => Box::new(auto_pan::AutoPan::new()),
         "chorus" => Box::new(modulation::ModFx::chorus()),
@@ -88,6 +92,16 @@ pub(crate) fn instantiate(id: &str) -> Option<Box<dyn Plugin>> {
         "subtractive_synth" => Box::new(synth::SubtractiveSynth::new()),
         "drum_synth" => Box::new(drums::DrumSynth::new()),
         "sampler" => Box::new(sampler::Sampler::new()),
+        _ => return None,
+    })
+}
+
+/// What the window of the built-in plugin `id` draws above its parameters.
+pub(crate) fn view(id: &str) -> Option<PluginView> {
+    Some(match id {
+        "eq_7band" => PluginView::Eq(&eq::EQ7_VIEW),
+        "eq_1band" => PluginView::Eq(&eq::EQ1_VIEW),
+        "cleanq" => PluginView::CleanQ,
         _ => return None,
     })
 }
